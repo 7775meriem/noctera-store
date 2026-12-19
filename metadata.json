@@ -1,0 +1,6 @@
+{
+  "name": "NOCTERA | نوكتيرا",
+  "description": "A luxury dark-editorial digital bookstore curated around deep burgundy, obsidian black, and warm ivory, featuring bilingual Arabic/English browsing, IQD pricing, Telegram ordering, and a secure owner catalog dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

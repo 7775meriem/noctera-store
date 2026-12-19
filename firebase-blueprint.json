@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Owner-managed book category displayed only when created in the catalog.",
+      "type": "object",
+      "properties": {
+        "nameEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "English category name."
+        },
+        "nameAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Arabic category name."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-safe lowercase slug."
+        },
+        "descriptionEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Optional English description."
+        },
+        "descriptionAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Optional Arabic description."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID who created the category."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "nameEn",
+        "nameAr",
+        "slug",
+        "descriptionEn",
+        "descriptionAr",
+        "sortOrder",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Digital book or curated read uploaded and managed solely by the NOCTERA store owner.",
+      "type": "object",
+      "properties": {
+        "titleEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180,
+          "description": "Book title in English."
+        },
+        "titleAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180,
+          "description": "Book title in Arabic."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Author name when provided by the owner."
+        },
+        "shortDescriptionEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320,
+          "description": "Short English card summary."
+        },
+        "shortDescriptionAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320,
+          "description": "Short Arabic card summary."
+        },
+        "descriptionEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 5000,
+          "description": "Full English product description."
+        },
+        "descriptionAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 5000,
+          "description": "Full Arabic product description."
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reference ID of an existing Category document."
+        },
+        "priceIqd": {
+          "type": "number",
+          "description": "Price strictly in Iraqi dinars (IQD)."
+        },
+        "coverUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "Original uploaded cover image URL."
+        },
+        "coverStoragePath": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Firebase Storage path for the original cover image."
+        },
+        "pdfUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "Optional PDF file download URL."
+        },
+        "pdfStoragePath": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Firebase Storage path for the optional PDF file."
+        },
+        "pdfFileName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Original filename of uploaded PDF."
+        },
+        "pages": {
+          "type": "number",
+          "description": "Optional page count."
+        },
+        "format": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional edition format (e.g., PDF)."
+        },
+        "languageLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Optional book language label."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Whether the product is highlighted on the homepage."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the product is visible in the public storefront."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Authenticated admin UID who created the record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "titleEn",
+        "titleAr",
+        "author",
+        "shortDescriptionEn",
+        "shortDescriptionAr",
+        "descriptionEn",
+        "descriptionAr",
+        "categoryId",
+        "priceIqd",
+        "coverUrl",
+        "coverStoragePath",
+        "pdfUrl",
+        "pdfStoragePath",
+        "pdfFileName",
+        "pages",
+        "format",
+        "languageLabel",
+        "isFeatured",
+        "isPublished",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit administrator authorization record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Publicly readable brand copy overrides maintained by the owner.",
+      "type": "object",
+      "properties": {
+        "telegramHandle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "heroTitleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "heroTitleAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "heroSubtitleEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320
+        },
+        "heroSubtitleAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320
+        },
+        "aboutLeadEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "aboutLeadAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "telegramHandle",
+        "heroTitleEn",
+        "heroTitleAr",
+        "heroSubtitleEn",
+        "heroSubtitleAr",
+        "aboutLeadEn",
+        "aboutLeadAr",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Owner-defined catalog categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Owner-uploaded digital books and reads."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "RBAC lookup table for authorized NOCTERA administrators."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront editorial copy configuration (singleton document 'store')."
+    }
+  }
+}

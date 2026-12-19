@@ -1,0 +1,263 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'valievakamilia652@gmail.com';
+    }
+
+    function isAdmin() {
+      return isOwnerEmail() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUrlOrEmpty(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val.size() == 0 ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*')
+      );
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll([
+        'nameEn', 'nameAr', 'slug', 'descriptionEn', 'descriptionAr',
+        'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'nameEn', 'nameAr', 'slug', 'descriptionEn', 'descriptionAr',
+        'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+      ])
+      && data.nameEn is string && data.nameEn.size() <= 80
+      && data.nameAr is string && data.nameAr.size() <= 80
+      && (data.nameEn.size() > 0 || data.nameAr.size() > 0)
+      && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80
+      && data.slug.matches('^[a-z0-9\\-]+$')
+      && data.descriptionEn is string && data.descriptionEn.size() <= 400
+      && data.descriptionAr is string && data.descriptionAr.size() <= 400
+      && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
+      && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'titleEn', 'titleAr', 'author',
+        'shortDescriptionEn', 'shortDescriptionAr',
+        'descriptionEn', 'descriptionAr',
+        'categoryId', 'priceIqd',
+        'coverUrl', 'coverStoragePath',
+        'pdfUrl', 'pdfStoragePath', 'pdfFileName',
+        'pages', 'format', 'languageLabel',
+        'isFeatured', 'isPublished',
+        'ownerUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'titleEn', 'titleAr', 'author',
+        'shortDescriptionEn', 'shortDescriptionAr',
+        'descriptionEn', 'descriptionAr',
+        'categoryId', 'priceIqd',
+        'coverUrl', 'coverStoragePath',
+        'pdfUrl', 'pdfStoragePath', 'pdfFileName',
+        'pages', 'format', 'languageLabel',
+        'isFeatured', 'isPublished',
+        'ownerUid', 'createdAt', 'updatedAt'
+      ])
+      && data.titleEn is string && data.titleEn.size() <= 180
+      && data.titleAr is string && data.titleAr.size() <= 180
+      && (data.titleEn.size() > 0 || data.titleAr.size() > 0)
+      && data.author is string && data.author.size() <= 160
+      && data.shortDescriptionEn is string && data.shortDescriptionEn.size() <= 320
+      && data.shortDescriptionAr is string && data.shortDescriptionAr.size() <= 320
+      && data.descriptionEn is string && data.descriptionEn.size() <= 5000
+      && data.descriptionAr is string && data.descriptionAr.size() <= 5000
+      && isValidId(data.categoryId)
+      && data.priceIqd is number && data.priceIqd >= 0 && data.priceIqd <= 100000000
+      && isValidUrlOrEmpty(data.coverUrl, 1500)
+      && data.coverStoragePath is string && data.coverStoragePath.size() <= 500
+      && isValidUrlOrEmpty(data.pdfUrl, 1500)
+      && data.pdfStoragePath is string && data.pdfStoragePath.size() <= 500
+      && data.pdfFileName is string && data.pdfFileName.size() <= 200
+      && data.pages is number && data.pages >= 0 && data.pages <= 20000
+      && data.format is string && data.format.size() <= 80
+      && data.languageLabel is string && data.languageLabel.size() <= 60
+      && data.isFeatured is bool
+      && data.isPublished is bool
+      && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+      && data.keys().hasOnly(['email', 'role', 'createdAt'])
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+      && (data.role == 'owner' || data.role == 'admin')
+      && data.createdAt is timestamp;
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+        'telegramHandle', 'heroTitleEn', 'heroTitleAr',
+        'heroSubtitleEn', 'heroSubtitleAr',
+        'aboutLeadEn', 'aboutLeadAr', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'telegramHandle', 'heroTitleEn', 'heroTitleAr',
+        'heroSubtitleEn', 'heroSubtitleAr',
+        'aboutLeadEn', 'aboutLeadAr', 'updatedAt'
+      ])
+      && data.telegramHandle is string && data.telegramHandle.size() >= 1 && data.telegramHandle.size() <= 64
+      && data.telegramHandle.matches('^[a-zA-Z0-9_]+$')
+      && data.heroTitleEn is string && data.heroTitleEn.size() >= 1 && data.heroTitleEn.size() <= 160
+      && data.heroTitleAr is string && data.heroTitleAr.size() >= 1 && data.heroTitleAr.size() <= 160
+      && data.heroSubtitleEn is string && data.heroSubtitleEn.size() <= 320
+      && data.heroSubtitleAr is string && data.heroSubtitleAr.size() <= 320
+      && data.aboutLeadEn is string && data.aboutLeadEn.size() <= 1500
+      && data.aboutLeadAr is string && data.aboutLeadAr.size() <= 1500
+      && data.updatedAt is timestamp;
+    }
+
+    // Categories collection (public read, admin-only mutations)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+
+      allow create: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameEn', 'nameAr', 'slug', 'descriptionEn', 'descriptionAr',
+          'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(categoryId)
+        && isAdmin();
+    }
+
+    // Products collection (only published items are publicly readable; owner/admin has full access)
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/categories/$(incoming().categoryId))
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleAr', 'author',
+          'shortDescriptionEn', 'shortDescriptionAr',
+          'descriptionEn', 'descriptionAr',
+          'categoryId', 'priceIqd',
+          'coverUrl', 'coverStoragePath',
+          'pdfUrl', 'pdfStoragePath', 'pdfFileName',
+          'pages', 'format', 'languageLabel',
+          'isFeatured', 'isPublished',
+          'updatedAt'
+        ])
+        && exists(/databases/$(database)/documents/categories/$(incoming().categoryId))
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(productId)
+        && isAdmin();
+    }
+
+    // Explicit admin authorization table (only verified owner email can manage)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isOwnerEmail());
+      allow list: if isOwnerEmail();
+
+      allow create: if isOwnerEmail()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isOwnerEmail()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+
+      allow delete: if isOwnerEmail() && isValidId(adminUid);
+    }
+
+    // Storefront copy configuration (singleton 'store')
+    match /settings/{settingId} {
+      allow get: if settingId == 'store';
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'telegramHandle', 'heroTitleEn', 'heroTitleAr',
+          'heroSubtitleEn', 'heroSubtitleAr',
+          'aboutLeadEn', 'aboutLeadAr', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if false;
+    }
+  }
+}

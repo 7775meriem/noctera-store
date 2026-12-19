@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Publicly deny everything by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'valievakamilia652@gmail.com'
+          || firestore.exists(/databases/ai-studio-6d604155-956f-4d4e-919f-9d0a4bca95c2/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Owner-uploaded original book covers (public read, admin-only image writes <= 10MB)
+    match /covers/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin()
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Owner-uploaded optional PDF files (admin-only read/write <= 50MB)
+    match /pdfs/{fileName} {
+      allow read: if isVerifiedAdmin();
+      allow write: if isVerifiedAdmin()
+        && request.resource.size <= 50 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow delete: if isVerifiedAdmin();
+    }
+  }
+}

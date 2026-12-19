@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #100D0F;
+  --color-noir: #191416;
+  --color-burgundy: #4A0718;
+  --color-wine: #720D27;
+  --color-cherry: #9B1235;
+  --color-chocolate: #38221F;
+  --color-ivory: #F5EEE8;
+  --color-beige: #C9B8AB;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display-ar: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-sans-ar: "Noto Sans Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --noctera-bg: #100D0F;
+  --noctera-surface: #191416;
+  --noctera-burgundy: #4A0718;
+  --noctera-wine: #720D27;
+  --noctera-cherry: #9B1235;
+  --noctera-chocolate: #38221F;
+  --noctera-ivory: #F5EEE8;
+  --noctera-beige: #C9B8AB;
+}
+
+html {
+  background-color: var(--noctera-bg);
+  color: var(--noctera-ivory);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--noctera-bg);
+  color: var(--noctera-ivory);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-sans-ar);
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+html[lang="ar"] .font-editorial {
+  font-family: var(--font-display-ar);
+  letter-spacing: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle custom scrollbars for dark luxury aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #100D0F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #38221F;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #720D27;
+}
+
+/* Gentle compositor-only entrance transition */
+@keyframes nocteraFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-noctera-enter {
+  animation: nocteraFadeUp 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-noctera-enter {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
